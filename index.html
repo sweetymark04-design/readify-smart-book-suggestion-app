@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Readify – Smart Book Suggestion App</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  </head>
+  <body>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen hidden">
+      <div class="loading-content">
+        <div class="loading-book-icon">
+          <i class="fas fa-book-open"></i>
+        </div>
+        <div class="loading-spinner"></div>
+        <p class="loading-text">Finding perfect books for your mood...</p>
+      </div>
+    </div>
+
+    <!-- Error Toast -->
+    <div id="error-toast" class="error-toast hidden">
+      <i class="fas fa-exclamation-circle"></i>
+      <span id="error-message">Something went wrong.</span>
+      <button class="toast-close" onclick="closeErrorToast()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+      <div class="nav-container">
+        <div class="nav-logo">
+          <i class="fas fa-book-open"></i>
+          <span>Readify</span>
+        </div>
+        <div class="nav-links">
+          <a href="#recommendations">Books</a>
+          <a href="#trending">Trending</a>
+          <a href="#favorites">Favorites</a>
+          <a href="#featured">Featured</a>
+        </div>
+        <button class="dark-mode-toggle" id="darkModeToggle" title="Toggle dark mode">
+          <i class="fas fa-moon" id="darkModeIcon"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+      <div class="hero-bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+      </div>
+      <div class="hero-container">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <i class="fas fa-wand-magic-sparkles"></i>
+            Weather-Powered Book Recommendations
+          </div>
+          <h1 class="hero-title">
+            Discover the Perfect Book<br />
+            <span class="hero-highlight">for Today's Mood</span>
+            <span class="hero-emoji">📚</span>
+          </h1>
+          <p class="hero-subtitle">
+            Enter your city and let the weather guide your next great read. Cozy up with the perfect story.
+          </p>
+          <div class="search-wrapper">
+            <div class="search-box">
+              <i class="fas fa-map-marker-alt search-icon"></i>
+              <input
+                type="text"
+                id="cityInput"
+                class="search-input"
+                placeholder="Enter your city name..."
+                autocomplete="off"
+              />
+              <button class="search-btn" id="searchBtn">
+                <span>Find My Books</span>
+                <i class="fas fa-arrow-right"></i>
+              </button>
+            </div>
+            <div id="searchHistory" class="search-history hidden"></div>
+          </div>
+          <div id="welcomeBack" class="welcome-back hidden">
+            <i class="fas fa-heart"></i>
+            <span id="welcomeBackText">Welcome back!</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-illustration">
+            <img src="https://images.pexels.com/photos/1130980/pexels-photo-1130980.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Person reading" class="hero-img" />
+            <div class="floating-card card-float-1">
+              <i class="fas fa-cloud-rain"></i>
+              <span>Rainy evening</span>
+            </div>
+            <div class="floating-card card-float-2">
+              <i class="fas fa-book"></i>
+              <span>Mystery mood</span>
+            </div>
+            <div class="hero-weather-badge" id="heroBadge">
+              <span id="heroBadgeIcon">🌤️</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Weather & Mood Section -->
+    <section class="weather-mood-section hidden" id="weatherSection">
+      <div class="section-container">
+        <div class="weather-mood-grid">
+          <!-- Weather Card -->
+          <div class="glass-card weather-card fade-in" id="weatherCard">
+            <div class="card-header-label">
+              <i class="fas fa-cloud-sun"></i> Current Weather
+            </div>
+            <div class="weather-info">
+              <div class="weather-icon-large" id="weatherIconLarge">🌤️</div>
+              <div class="weather-details">
+                <h2 id="cityDisplay">--</h2>
+                <div class="temp-display" id="tempDisplay">--°C</div>
+                <div class="condition-display" id="conditionDisplay">--</div>
+              </div>
+            </div>
+            <div class="weather-stats">
+              <div class="stat-item">
+                <i class="fas fa-tint"></i>
+                <span id="humidityDisplay">--%</span>
+                <small>Humidity</small>
+              </div>
+              <div class="stat-item">
+                <i class="fas fa-wind"></i>
+                <span id="windDisplay">-- km/h</span>
+                <small>Wind</small>
+              </div>
+              <div class="stat-item">
+                <i class="fas fa-thermometer-half"></i>
+                <span id="feelsLikeDisplay">--°C</span>
+                <small>Feels like</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mood Card -->
+          <div class="glass-card mood-card fade-in" id="moodCard">
+            <div class="card-header-label">
+              <i class="fas fa-heart"></i> Your Reading Mood
+            </div>
+            <div class="mood-display">
+              <div class="mood-emoji" id="moodEmoji">📖</div>
+              <h3 class="mood-title" id="moodTitle">Discovering your mood...</h3>
+              <p class="mood-desc" id="moodDesc">Enter a city to find your perfect reading mood.</p>
+            </div>
+            <div class="mood-tags" id="moodTags"></div>
+          </div>
+        </div>
+
+        <!-- Reading Quote Banner -->
+        <div class="quote-banner fade-in" id="quoteBanner">
+          <i class="fas fa-quote-left quote-icon"></i>
+          <p class="quote-text" id="quoteText">Every book is a new adventure waiting to begin.</p>
+          <i class="fas fa-quote-right quote-icon"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Book Recommendations Section -->
+    <section class="recommendations-section" id="recommendations">
+      <div class="section-container">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-magic"></i>
+            <span id="recommendationsTitle">Recommended For You</span>
+          </h2>
+          <p class="section-subtitle" id="recommendationsSubtitle">Curated picks based on your mood and weather</p>
+        </div>
+        <div class="books-grid" id="booksGrid">
+          <div class="books-placeholder">
+            <i class="fas fa-search"></i>
+            <p>Search your city above to get personalized book recommendations!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Book of the Day -->
+    <section class="featured-section" id="featured">
+      <div class="section-container">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-star"></i> Featured Book of the Day
+          </h2>
+        </div>
+        <div class="featured-card" id="featuredCard">
+          <div class="featured-img-wrap">
+            <img
+              src="https://images.pexels.com/photos/1907785/pexels-photo-1907785.jpeg?auto=compress&cs=tinysrgb&w=600"
+              alt="Featured Book"
+              id="featuredImg"
+              class="featured-img"
+            />
+            <div class="featured-badge-label">Today's Pick</div>
+          </div>
+          <div class="featured-content">
+            <div class="featured-genre" id="featuredGenre">Philosophical Fiction</div>
+            <h2 class="featured-title" id="featuredTitle">The Alchemist</h2>
+            <p class="featured-author" id="featuredAuthor">by Paulo Coelho</p>
+            <div class="stars-row">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+              <i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+              <span class="rating-text">4.7 / 5</span>
+            </div>
+            <blockquote class="featured-quote" id="featuredQuote">
+              "It's the possibility of having a dream come true that makes life interesting."
+            </blockquote>
+            <p class="featured-desc" id="featuredDesc">
+              A magical story about following your dreams and listening to your heart. Santiago, a young shepherd, embarks on a journey to find treasure — only to discover the real treasure within himself.
+            </p>
+            <button class="btn-primary" id="featuredFavBtn" onclick="addFeaturedToFavorites()">
+              <i class="fas fa-heart"></i> Add to Favorites
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trending Books Section -->
+    <section class="trending-section" id="trending">
+      <div class="section-container">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-fire"></i> Trending Books
+          </h2>
+          <p class="section-subtitle">What readers are loving right now</p>
+        </div>
+        <div class="trending-grid" id="trendingGrid">
+          <!-- Trending cards injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Favorites Section -->
+    <section class="favorites-section" id="favorites">
+      <div class="section-container">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-heart"></i> My Favorite Books
+          </h2>
+          <p class="section-subtitle">Your personal reading wishlist</p>
+        </div>
+        <div id="favoritesGrid" class="books-grid">
+          <div class="empty-state" id="emptyFavorites">
+            <i class="fas fa-heart-broken"></i>
+            <p>No favorites yet. Tap the heart on any book to save it here!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reading Quotes Section -->
+    <section class="quotes-section">
+      <div class="section-container">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-feather-alt"></i> Cozy Reading Quotes
+          </h2>
+        </div>
+        <div class="quotes-grid" id="quotesGrid">
+          <!-- Quotes injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-logo">
+          <i class="fas fa-book-open"></i>
+          <span>Readify</span>
+        </div>
+        <p class="footer-tagline">Your weather-powered reading companion.</p>
+        <p class="footer-copy">&copy; 2026 Readify. Made with <i class="fas fa-heart" style="color:#e74c3c"></i> for book lovers.</p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
